@@ -24,12 +24,12 @@ export default function ProductionForm({ generations }: { generations: Generatio
   const [error, setError] = useState('')
   const [showGenModal, setShowGenModal] = useState(false)
 
-  const filledCount = Object.values(counts).filter(v => v !== '' && Number(v) > 0).length
+  const filledCount = Object.values(counts).filter(v => v !== '' && !isNaN(Number(v)) && Number(v) >= 0).length
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const entries = activeGenerations
-      .filter(g => counts[g.id] !== '' && !isNaN(Number(counts[g.id])) && Number(counts[g.id]) > 0)
+      .filter(g => counts[g.id] !== '' && !isNaN(Number(counts[g.id])) && Number(counts[g.id]) >= 0)
       .map(g => ({ generation_id: g.id, date, egg_count: Math.round(Number(counts[g.id])) }))
     if (!entries.length) { setError('Zadejte alespoň jeden počet vajec'); return }
     setSaving(true)
