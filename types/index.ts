@@ -28,6 +28,7 @@ export type Income = {
   date: string
   income_type: string
   amount: number
+  hen_count: number | null
   customer_name: string | null
   customer_type: string | null
   created_at: string

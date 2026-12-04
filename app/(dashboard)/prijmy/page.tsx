@@ -33,6 +33,7 @@ export default async function PrijmyPage({ searchParams }: Props) {
   if (params.generation) query = query.eq('generation_id', params.generation)
   if (params.customer) query = query.eq('customer_name', params.customer)
   if (params.customer_type) query = query.eq('customer_type', params.customer_type)
+  if (params.income_type) query = query.eq('income_type', params.income_type)
 
   const from = (page - 1) * PAGE_SIZE
   const { data: incomes, count } = await query.range(from, from + PAGE_SIZE - 1)
@@ -56,6 +57,12 @@ export default async function PrijmyPage({ searchParams }: Props) {
       key: 'customer_type',
       label: 'Typ zákazníka',
       options: ['Rodina', 'Známí', 'Facebook', 'Jiné'].map((t) => ({ value: t, label: t })),
+    },
+    {
+      type: 'select' as const,
+      key: 'income_type',
+      label: 'Typ příjmu',
+      options: ['Prodej vajec', 'Prodej slepic'].map((t) => ({ value: t, label: t })),
     },
   ]
 

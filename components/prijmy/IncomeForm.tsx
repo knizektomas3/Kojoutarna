@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast'
 import { localDateStr } from '@/lib/date'
 
 const CUSTOMER_TYPES = ['Rodina', 'Známí', 'Facebook', 'Jiné']
+const INCOME_TYPES = ['Prodej vajec', 'Prodej slepic']
 
 type Customer = { id: string; name: string }
 
@@ -22,7 +23,9 @@ export default function IncomeForm({
 
   const [date, setDate] = useState(today)
   const [generationId, setGenerationId] = useState(generations[0]?.id ?? '')
+  const [incomeType, setIncomeType] = useState('Prodej vajec')
   const [amount, setAmount] = useState('')
+  const [henCount, setHenCount] = useState('')
   const [customerId, setCustomerId] = useState('')
   const [customerType, setCustomerType] = useState('Známí')
   const [saving, setSaving] = useState(false)
@@ -33,6 +36,8 @@ export default function IncomeForm({
   const [newCustomerName, setNewCustomerName] = useState('')
   const [addingCustomer, setAddingCustomer] = useState(false)
   const [customerError, setCustomerError] = useState('')
+
+  const isSlepice = incomeType === 'Prodej slepic'
 
   const handleAddCustomer = async () => {
     if (!newCustomerName.trim()) return
@@ -62,6 +67,11 @@ export default function IncomeForm({
     if (!customerId) { setError('Vyberte zákazníka'); return }
     const amt = Math.round(Number(amount))
     if (isNaN(amt) || amt < 1) { setError('Zadejte platnou částku'); return }
+    const hc = isSlepice ? Math.round(Number(henCount)) : null
+    if (isSlepice && (isNaN(Number(henCount)) || Number(henCount) < 1)) {
+      setError('Zadejte počet slepic')
+      return
+    }
     setSaving(true)
     setError('')
 
@@ -69,7 +79,9 @@ export default function IncomeForm({
     const result = await createIncome({
       generation_id: generationId,
       date,
+      income_type: incomeType,
       amount: amt,
+      hen_count: hc,
       customer_name: customer?.name ?? null,
       customer_type: customerType,
     })
@@ -77,6 +89,7 @@ export default function IncomeForm({
     setSaving(false)
     if (result.error) { setError(result.error); return }
     setAmount('')
+    setHenCount('')
     toast('Příjem byl uložen')
   }
 
@@ -92,6 +105,26 @@ export default function IncomeForm({
             )}
           </div>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="field-input" />
+        </div>
+        <div>
+          <label className="field-label">Typ příjmu</label>
+          <div className="flex gap-2">
+            {INCOME_TYPES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setIncomeType(t)}
+                className="flex-1 text-sm font-medium py-2 px-3 rounded-lg border transition-colors"
+                style={{
+                  borderColor: incomeType === t ? 'var(--accent)' : 'var(--border)',
+                  backgroundColor: incomeType === t ? 'var(--accent)' : 'var(--surface)',
+                  color: incomeType === t ? '#fff' : 'var(--text-muted)',
+                }}
+              >
+                {t === 'Prodej vajec' ? '🥚 Vejce' : '🐔 Slepice'}
+              </button>
+            ))}
+          </div>
         </div>
         <div>
           <label className="field-label">Generace</label>
@@ -148,6 +181,20 @@ export default function IncomeForm({
             {CUSTOMER_TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
         </div>
+        {isSlepice && (
+          <div>
+            <label className="field-label">Počet slepic (ks)</label>
+            <input
+              type="number"
+              min="1"
+              value={henCount}
+              onChange={(e) => setHenCount(e.target.value)}
+              required
+              placeholder="např. 5"
+              className="field-input"
+            />
+          </div>
+        )}
         <div>
           <label className="field-label">Částka (Kč)</label>
           <input type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} required placeholder="např. 240" className="field-input" />

@@ -8,6 +8,7 @@ import { useToast } from '@/components/Toast'
 import { localDateStr } from '@/lib/date'
 
 const CUSTOMER_TYPES = ['Rodina', 'Známí', 'Facebook', 'Jiné']
+const INCOME_TYPES = ['Prodej vajec', 'Prodej slepic']
 type Customer = { id: string; name: string }
 
 export default function IncomeEditModal({
@@ -29,7 +30,9 @@ export default function IncomeEditModal({
 
   const [date, setDate] = useState(income.date)
   const [generationId, setGenerationId] = useState(income.generation_id)
+  const [incomeType, setIncomeType] = useState(income.income_type ?? 'Prodej vajec')
   const [amount, setAmount] = useState(String(income.amount))
+  const [henCount, setHenCount] = useState(income.hen_count != null ? String(income.hen_count) : '')
   const [customerId, setCustomerId] = useState(
     customers.find((c) => c.name === income.customer_name)?.id ?? ''
   )
@@ -37,10 +40,17 @@ export default function IncomeEditModal({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
+  const isSlepice = incomeType === 'Prodej slepic'
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const amt = Math.round(Number(amount))
     if (isNaN(amt) || amt < 1) { setError('Zadejte platnou částku'); return }
+    const hc = isSlepice ? Math.round(Number(henCount)) : null
+    if (isSlepice && (isNaN(Number(henCount)) || Number(henCount) < 1)) {
+      setError('Zadejte počet slepic')
+      return
+    }
     setSaving(true)
     setError('')
 
@@ -50,7 +60,9 @@ export default function IncomeEditModal({
       .update({
         generation_id: generationId,
         date,
+        income_type: incomeType,
         amount: amt,
+        hen_count: hc,
         customer_name: customer?.name ?? income.customer_name,
         customer_type: customerType,
       })
@@ -86,6 +98,26 @@ export default function IncomeEditModal({
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="field-input" />
           </div>
           <div>
+            <label className="field-label">Typ příjmu</label>
+            <div className="flex gap-2">
+              {INCOME_TYPES.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setIncomeType(t)}
+                  className="flex-1 text-sm font-medium py-2 px-3 rounded-lg border transition-colors"
+                  style={{
+                    borderColor: incomeType === t ? 'var(--accent)' : 'var(--border)',
+                    backgroundColor: incomeType === t ? 'var(--accent)' : 'var(--surface)',
+                    color: incomeType === t ? '#fff' : 'var(--text-muted)',
+                  }}
+                >
+                  {t === 'Prodej vajec' ? '🥚 Vejce' : '🐔 Slepice'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
             <label className="field-label">Generace</label>
             <select value={generationId} onChange={(e) => setGenerationId(e.target.value)} required className="field-input">
               {generations.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -104,6 +136,20 @@ export default function IncomeEditModal({
               {CUSTOMER_TYPES.map((t) => <option key={t}>{t}</option>)}
             </select>
           </div>
+          {isSlepice && (
+            <div>
+              <label className="field-label">Počet slepic (ks)</label>
+              <input
+                type="number"
+                min="1"
+                value={henCount}
+                onChange={(e) => setHenCount(e.target.value)}
+                required
+                placeholder="např. 5"
+                className="field-input"
+              />
+            </div>
+          )}
           <div>
             <label className="field-label">Částka (Kč)</label>
             <input type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} required className="field-input" />

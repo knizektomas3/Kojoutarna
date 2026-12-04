@@ -85,6 +85,7 @@ export default function IncomeTable({
                 <th>Generace</th>
                 <th>Zákazník</th>
                 <th>Typ</th>
+                <th>Příjem</th>
                 <th className="text-right">Částka</th>
                 <th></th>
               </tr>
@@ -99,6 +100,15 @@ export default function IncomeTable({
                     <span className="text-xs px-2 py-0.5 rounded-full font-medium"
                       style={{ backgroundColor: 'var(--surface-alt)', color: 'var(--text-muted)' }}>
                       {i.customer_type}
+                    </span>
+                  </td>
+                  <td>
+                    <span className="text-xs px-2 py-0.5 rounded-full font-medium"
+                      style={{
+                        backgroundColor: i.income_type === 'Prodej slepic' ? 'rgba(239,68,68,0.1)' : 'rgba(234,179,8,0.1)',
+                        color: i.income_type === 'Prodej slepic' ? '#dc2626' : '#a16207',
+                      }}>
+                      {i.income_type === 'Prodej slepic' ? `🐔 ${i.hen_count ?? '?'} ks` : '🥚 Vejce'}
                     </span>
                   </td>
                   <td className="text-right font-semibold tabular-nums" style={{ color: '#16a34a' }}>{fmt(i.amount)}</td>

@@ -27,7 +27,9 @@ export async function createProduction(data: {
 export async function createIncome(data: {
   generation_id: string
   date: string
+  income_type: string
   amount: number
+  hen_count: number | null
   customer_name: string | null
   customer_type: string
 }): Promise<{ error?: string }> {
@@ -37,7 +39,6 @@ export async function createIncome(data: {
 
   const { error } = await supabase.from('incomes').insert({
     user_id: user.id,
-    income_type: 'Prodej',
     ...data,
   })
 
